@@ -1,0 +1,1032 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MegaBoss.wtf – Премиум экстернал для RobRun (Steam)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+    --bg:#070b14;
+    --card:#0c0c14;
+    --border:rgba(255,255,255,0.08);
+    --text:#a0a0b0;
+    --dim:#5a5a70;
+    --accent:#5d78ff;
+    --accent-glow:rgba(93,120,255,0.25);
+    --accent-light:#cdd6ff;
+    --green:#00e639;
+    --orange:#f57c00;
+    --red:#ff4d4d;
+    --crypto:#f7931a;
+    --mono:'JetBrains Mono',monospace;
+    --sans:'Inter',sans-serif;
+}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--accent) var(--bg)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--accent)}
+body{font:15px/1.6 var(--sans);background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh}
+
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at 30% 20%, rgba(93,120,255,0.1) 0%, transparent 50%),radial-gradient(ellipse at 70% 80%, rgba(93,120,255,0.06) 0%, transparent 45%);pointer-events:none;z-index:0}
+.noise{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px)}
+
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
+.star-field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.star-field span{position:absolute;border-radius:50%;background:var(--accent)}
+#stars-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+.orb{position:fixed;border-radius:50%;filter:blur(140px);pointer-events:none;z-index:0;animation:orbFloat 25s ease-in-out infinite}
+.orb-1{width:600px;height:600px;background:rgba(93,120,255,0.08);top:-150px;left:-100px;animation-delay:0s}
+.orb-2{width:500px;height:500px;background:rgba(93,120,255,0.05);bottom:-100px;right:-100px;animation-delay:-5s}
+.orb-3{width:400px;height:400px;background:rgba(124,77,255,0.04);top:40%;left:40%;animation-delay:-12s}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,-40px) scale(1.1)}66%{transform:translate(-40px,50px) scale(0.9)}}
+
+.cursor-glow{position:fixed;width:600px;height:600px;background:radial-gradient(circle,rgba(93,120,255,0.06) 0%,rgba(93,120,255,0.02) 40%,transparent 70%);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:opacity 0.3s,transform 0.1s ease-out}
+
+.container{position:relative;z-index:2;max-width:1300px;margin:0 auto;padding:0 40px 80px}
+
+.header{display:flex;justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:16px;padding:20px 0;border-bottom:1px solid var(--border);width:100%}
+.logo{font-size:24px;font-weight:800;font-family:var(--sans);color:var(--accent);letter-spacing:-0.5px;display:flex;align-items:center;text-shadow:0 0 20px var(--accent-glow);white-space:nowrap;flex-shrink:0}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 12px var(--accent);animation:dotPulse 3s ease-in-out infinite;margin-right:8px}
+@keyframes dotPulse{0%,100%{opacity:1;box-shadow:0 0 12px var(--accent)}50%{opacity:0.5;box-shadow:0 0 6px var(--accent)}}
+
+.header-nav{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;justify-content:flex-end;flex:1}
+.header-nav a{color:rgba(255,255,255,0.5);text-decoration:none;font-size:13px;font-family:var(--sans);padding:8px 10px;border-radius:8px;transition:.3s;font-weight:500;white-space:nowrap}
+.header-nav a:hover{color:var(--accent-light);background:rgba(93,120,255,.08)}
+
+.lang-switch{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:rgba(12,12,20,.6);flex-shrink:0;margin:0 4px;}
+.lang-switch button{background:transparent;border:none;color:var(--dim);font-family:var(--sans);font-weight:700;font-size:11px;padding:6px 8px;cursor:pointer;transition:.2s;letter-spacing:1px}
+.lang-switch button.active{background:rgba(93,120,255,.15);color:var(--accent)}
+.lang-switch button:hover:not(.active){color:var(--text)}
+
+.currency-switch{position:relative;display:inline-block;flex-shrink:0;margin:0 4px;}
+.currency-btn{display:flex;align-items:center;gap:6px;background:rgba(12,12,20,.6);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:#fff;font-family:var(--sans);font-weight:600;font-size:12px;cursor:pointer;transition:.2s}
+.currency-btn:hover{border-color:var(--accent);background:rgba(93,120,255,.08)}
+.currency-btn .flag{font-size:14px;line-height:1}
+.currency-btn .code{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.currency-dropdown{position:absolute;top:calc(100% + 8px);right:0;min-width:200px;background:rgba(10,10,16,0.98);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:12px;padding:6px;z-index:10050;box-shadow:0 20px 60px rgba(0,0,0,.6);display:none}
+.currency-dropdown.open{display:block;animation:dropIn .2s ease}
+@keyframes dropIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.currency-option{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:none;background:transparent;color:var(--text);font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;border-radius:8px;transition:.2s;text-align:left}
+.currency-option:hover{background:rgba(93,120,255,.08);color:#fff}
+.currency-option.active{background:rgba(93,120,255,.12);color:#fff}
+.currency-option .flag{font-size:18px;line-height:1}
+.currency-option .name{flex:1}
+.currency-option .code{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.currency-option.active .code{color:var(--accent)}
+
+.btn-outline{padding:10px 16px;border-radius:40px;border:1px solid var(--border);background:transparent;color:#fff;font-weight:600;font-family:var(--sans);transition:.3s;cursor:pointer;text-decoration:none;font-size:13px;white-space:nowrap;flex-shrink:0}
+.btn-outline:hover{background:rgba(93,120,255,.08);border-color:var(--accent);box-shadow:0 0 20px rgba(93,120,255,.15)}
+.btn-primary{padding:10px 20px;border-radius:40px;background:var(--accent);border:none;color:#fff;font-weight:700;font-family:var(--sans);font-size:13px;transition:.3s;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 0 30px var(--accent-glow);white-space:nowrap;flex-shrink:0}
+.btn-primary:hover{background:#4a63e0;transform:scale(1.03);box-shadow:0 0 50px rgba(93,120,255,.4)}
+
+.hero{display:flex;flex-direction:column;align-items:center;text-align:left;padding:60px 0 40px;position:relative;min-height:100vh;justify-content:center}
+.hero-inner{width:100%;display:flex;justify-content:center}
+.hero-panel{position:relative;padding:clamp(28px,3.2vw,44px) clamp(26px,3vw,40px);border-radius:24px;background:linear-gradient(160deg,rgba(26,19,40,0.08) 0%,rgba(14,10,22,0.03) 100%);border:1px solid var(--border);box-shadow:0 40px 80px -30px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.02) inset;overflow:hidden;width:100%;max-width:1120px}
+.hero-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(93,120,255,0.3),transparent);pointer-events:none}
+.hero-panel::after{content:'';position:absolute;top:-50%;right:-10%;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(93,120,255,0.12),transparent 65%);pointer-events:none;filter:blur(30px);z-index:0}
+.hero-panel>*{position:relative;z-index:1}
+
+.hero-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(93,120,255,0.3);border-radius:99px;padding:6px 16px;font-size:11px;font-family:var(--mono);color:var(--accent-light);background:rgba(93,120,255,0.1);margin-bottom:24px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:dotpulse 2s ease-in-out infinite}
+@keyframes dotpulse{0%,100%{opacity:1;box-shadow:0 0 4px var(--accent)}50%{opacity:.5;box-shadow:0 0 10px var(--accent)}}
+
+.hero-subtitle{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--dim);margin-bottom:12px;font-family:var(--mono)}
+.hero h1{font-size:clamp(2.5rem,5.5vw,4rem);font-weight:800;font-family:var(--sans);line-height:1.1;margin-bottom:16px;color:#fff;letter-spacing:-1px}
+.hero h1 .gradient{background:linear-gradient(90deg, #b8c8ff, #7d94ff, #5d78ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:16px;font-family:var(--sans);color:var(--text);max-width:500px;margin-bottom:24px;line-height:1.5}
+
+.hero-pills{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:32px}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:rgba(255,255,255,0.03);border:1px solid var(--border);font-size:13px;color:#ccc;font-family:var(--sans)}
+.hero-pill svg{width:14px;height:14px;color:var(--accent-light)}
+
+.hero-buttons{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:40px}
+.hero-buttons .btn-primary{display:flex;align-items:center;gap:8px;padding:14px 32px;font-size:15px;border-radius:16px}
+.hero-buttons .btn-outline{display:flex;align-items:center;gap:8px;padding:14px 32px;font-size:15px;border-radius:16px;background:rgba(255,255,255,0.02)}
+
+.hero-stats{display:flex;align-items:stretch;padding-top:24px;border-top:1px solid var(--border);margin-top:16px;width:100%}
+.hero-stat{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(6px,1vw,14px)}
+.hero-stat:first-child{padding-left:0}
+.hero-stat:last-child{padding-right:0}
+.hero-stat-sep{width:1px;background:var(--border);align-self:stretch;flex-shrink:0}
+.hero-stat .num{font-size:clamp(20px,2vw,26px);font-weight:800;color:#fff;letter-spacing:-0.5px;line-height:1;white-space:nowrap;font-family:var(--sans)}
+.hero-stat .num span{color:var(--accent);font-size:inherit;margin-left:2px}
+.hero-stat .label{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-top:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+
+.scroll-indicator{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);opacity:0;transition:opacity 0.8s ease,bottom 0.8s ease}
+.scroll-indicator.visible{opacity:0.4}
+.scroll-indicator:hover{opacity:1}
+.scroll-indicator .mouse{width:26px;height:42px;border:2px solid var(--dim);border-radius:14px;position:relative}
+.scroll-indicator .wheel{width:4px;height:8px;background:var(--accent);border-radius:2px;position:absolute;top:8px;left:50%;transform:translateX(-50%);animation:scrollWheel 2s ease-in-out infinite;box-shadow:0 0 10px var(--accent)}
+@keyframes scrollWheel{0%{opacity:1;transform:translateX(-50%) translateY(0)}100%{opacity:0;transform:translateX(-50%) translateY(14px)}}
+
+.section{padding:80px 0;position:relative}
+.section-header{text-align:center;margin-bottom:56px}
+.section-label{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:3px;margin-bottom:16px;font-family:var(--mono)}
+.section-title{font-size:clamp(32px,4vw,48px);font-weight:800;letter-spacing:-1px;line-height:1.1;font-family:var(--sans);color:#fff}
+.section-title .gradient{background:linear-gradient(135deg,var(--accent),#b8c8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.security-banner{position:relative;background:rgba(10,10,16,0.6);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:24px;padding:48px;margin-bottom:56px;overflow:hidden;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.4)}
+.security-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),#b8c8ff,transparent)}
+.security-icon{width:64px;height:64px;margin:0 auto 24px;background:rgba(93,120,255,0.1);border-radius:16px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(93,120,255,0.3);color:var(--accent);box-shadow:0 0 30px rgba(93,120,255,0.2)}
+.security-icon svg{width:32px;height:32px;filter:drop-shadow(0 0 8px currentColor)}
+.security-banner h3{font-size:26px;font-weight:800;margin-bottom:16px;color:#fff;letter-spacing:-0.5px;font-family:var(--sans)}
+.security-tags{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:32px}
+.security-tag{padding:6px 16px;border-radius:8px;font-size:12px;font-weight:600;background:rgba(255,255,255,0.03);border:1px solid var(--border);color:var(--dim);font-family:var(--mono);transition:all 0.3s;cursor:default}
+.security-tag:hover{color:#fff;border-color:var(--accent);background:rgba(93,120,255,0.1);transform:translateY(-2px);box-shadow:0 4px 12px rgba(93,120,255,0.15)}
+
+/* PRICING GRID */
+.price-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:800px;margin:0 auto}
+.price-card{position:relative;background:rgba(20,20,30,0.4);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:16px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;transition:all 0.3s cubic-bezier(0.4,0,0.2,1);overflow:hidden;cursor:pointer}
+.price-card:hover{transform:translateY(-2px);border-color:rgba(93,120,255,0.4);box-shadow:0 10px 30px rgba(0,0,0,0.3),0 0 20px rgba(93,120,255,0.1)}
+.price-card.selected{border-color:var(--accent);background:rgba(93,120,255,0.05)}
+.price-card.best{border-color:var(--green);background:rgba(0,230,57,0.03)}
+.price-card.best:hover{border-color:var(--green);box-shadow:0 10px 30px rgba(0,0,0,0.3),0 0 20px rgba(0,230,57,0.1)}
+
+.price-left{display:flex;align-items:center;gap:16px}
+.price-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.3s}
+.price-card.selected .price-radio{border-color:var(--accent)}
+.price-card.best .price-radio{border-color:var(--green)}
+.price-radio-inner{width:10px;height:10px;border-radius:50%;background:transparent;transition:all 0.3s}
+.price-card.selected .price-radio-inner{background:var(--accent)}
+.price-card.best .price-radio-inner{background:var(--green)}
+
+.price-info{display:flex;flex-direction:column;gap:4px}
+.price-title{font-size:16px;font-weight:800;color:#fff;font-family:var(--sans);display:flex;align-items:center;gap:8px}
+.price-badge{font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;background:rgba(0,230,57,0.15);color:var(--green);font-family:var(--mono)}
+.price-sub{font-size:12px;color:var(--dim);font-family:var(--mono)}
+.price-sub span{color:var(--text)}
+
+.price-right{text-align:right}
+.price-val{font-size:20px;font-weight:900;color:#fff;font-family:var(--mono);display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.price-val .sym{font-size:14px;color:var(--dim)}
+.price-val .price-dollar{font-size:16px;color:#fff}
+
+.contact-grid{display:flex;gap:24px;justify-content:center;flex-wrap:wrap}
+.contact-card{display:flex;align-items:center;gap:20px;padding:24px 32px;border-radius:20px;background:var(--card);border:1px solid var(--border);text-decoration:none;color:#fff;transition:all 0.4s cubic-bezier(0.4,0,0.2,1);cursor:pointer;min-width:320px;backdrop-filter:blur(16px)}
+.contact-card:hover{border-color:rgba(93,120,255,0.4);transform:translateY(-6px);box-shadow:0 20px 40px rgba(0,0,0,0.4),0 0 30px rgba(93,120,255,0.15);background:rgba(20,20,30,0.8)}
+.contact-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.03);border:1px solid var(--border);transition:all 0.3s}
+.contact-card:hover .contact-icon{background:rgba(93,120,255,0.1);border-color:var(--accent)}
+.contact-icon svg{width:28px;height:28px;transition:all 0.3s}
+.contact-info .label{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px;font-weight:600;font-family:var(--mono)}
+.contact-info .value{font-size:18px;font-weight:700;font-family:var(--mono)}
+
+.reveal{opacity:0;transform:translateY(40px);transition:all 0.8s cubic-bezier(0.4,0,0.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:0.1s}
+.reveal-delay-2{transition-delay:0.2s}
+.reveal-delay-3{transition-delay:0.3s}
+
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(100px);background:rgba(10,10,16,0.9);border:1px solid var(--border);padding:16px 24px;border-radius:16px;z-index:9999;font-size:14px;font-weight:600;color:#fff;backdrop-filter:blur(20px);box-shadow:0 20px 60px rgba(0,0,0,0.6),0 0 30px rgba(93,120,255,0.2);transition:all 0.4s cubic-bezier(0.4,0,0.2,1);pointer-events:none;opacity:0;display:flex;align-items:center;gap:12px;font-family:var(--sans)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast-icon{width:24px;height:24px;border-radius:50%;background:transparent;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px}
+
+.account-panel{position:fixed;top:0;right:-420px;width:400px;height:100vh;background:rgba(8,8,12,0.98);backdrop-filter:blur(30px);border-left:1px solid rgba(93,120,255,0.15);z-index:10002;transition:right 0.5s cubic-bezier(0.4,0,0.2,1);padding:0;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,0.6);overflow:hidden}
+.account-panel.open{right:0}
+.account-panel-header{display:flex;justify-content:space-between;align-items:center;padding:24px 28px;border-bottom:1px solid var(--border);flex-shrink:0;position:relative;z-index:2}
+.account-panel-header h2{font-size:18px;font-weight:700;color:#fff;font-family:var(--sans);letter-spacing:0.5px}
+.account-close{background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer;transition:0.3s;padding:4px 8px;font-family:var(--sans);position:relative;z-index:2}
+.account-close:hover{color:var(--accent);transform:rotate(90deg)}
+.account-body{flex:1;overflow-y:auto;padding:28px 28px 20px;position:relative;z-index:1}
+#account-stars{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden}
+#account-stars canvas{width:100%;height:100%;display:block}
+.account-avatar-wrapper{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-bottom:16px}
+.account-avatar{width:90px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;box-shadow:0 0 40px rgba(93,120,255,0.15),inset 0 0 0 2px rgba(255,255,255,0.05);position:relative;cursor:pointer;transition:0.3s;background:linear-gradient(135deg,var(--accent),rgba(93,120,255,0.3))}
+.account-avatar:hover{transform:scale(1.05);box-shadow:0 0 60px rgba(93,120,255,0.25)}
+.account-avatar .change-avatar-hint{position:absolute;bottom:-8px;right:-8px;width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--dim);transition:0.3s}
+.account-avatar:hover .change-avatar-hint{background:rgba(93,120,255,0.1);border-color:var(--accent);color:var(--accent)}
+.account-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.account-name{text-align:center;font-size:20px;font-weight:700;color:#fff;font-family:var(--sans);letter-spacing:0.5px;position:relative;z-index:2}
+.account-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 24px;position:relative;z-index:2}
+.account-stat{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;transition:0.3s}
+.account-stat:hover{border-color:rgba(93,120,255,0.15)}
+.account-stat .num{font-size:18px;font-weight:700;color:var(--dim);font-family:var(--mono)}
+.account-stat .num.active{color:var(--accent)}
+.account-stat .label{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:1.2px;font-family:var(--mono);margin-top:4px;display:block}
+.account-divider{width:100%;height:1px;background:var(--border);margin:16px 0 20px;position:relative;z-index:2}
+.account-menu{display:flex;flex-direction:column;gap:2px;position:relative;z-index:2}
+.account-menu-item{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:10px;color:var(--text);text-decoration:none;transition:0.3s;font-family:var(--sans);font-size:13px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left}
+.account-menu-item:hover{background:rgba(93,120,255,0.05);color:#fff}
+.account-menu-item .icon{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;color:var(--dim);transition:0.3s;font-size:14px}
+.account-menu-item:hover .icon{background:rgba(93,120,255,0.08);color:var(--accent)}
+.account-menu-item .arrow{color:var(--dim);margin-left:auto;font-size:11px;transition:0.3s}
+.account-menu-item:hover .arrow{color:var(--accent);transform:translateX(3px)}
+.account-menu-item.danger{color:#ff4d4d}
+.account-menu-item.danger:hover{background:rgba(255,77,77,0.06)}
+.account-menu-item.danger .icon{color:#ff4d4d}
+.account-footer{padding:14px 28px;border-top:1px solid var(--border);font-size:11px;color:var(--dim);text-align:center;flex-shrink:0;font-family:var(--mono);letter-spacing:0.5px;position:relative;z-index:2}
+
+.register-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);z-index:10001;align-items:center;justify-content:center}
+.register-modal .modal-content{background:linear-gradient(160deg,rgba(26,19,40,0.08) 0%,rgba(14,10,22,0.03) 100%);border:1px solid rgba(93,120,255,0.3);border-radius:20px;padding:40px;text-align:center;max-width:400px;width:90%;box-shadow:0 40px 80px -30px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.06) inset,inset 0 0 30px rgba(93,120,255,0.08);transform:scale(0.9) translateY(20px);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1)}
+.register-modal .modal-icon{width:60px;height:60px;margin:0 auto 18px;background:rgba(93,120,255,0.08);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(93,120,255,0.2)}
+.register-modal .modal-icon span{font-size:26px;color:var(--accent);font-family:var(--mono);font-weight:700}
+.register-modal h2{font-size:22px;font-weight:700;color:#fff;margin:0 0 4px;font-family:var(--sans);letter-spacing:0.5px}
+.register-modal .sub{color:rgba(255,255,255,0.3);font-size:13px;margin:0 0 26px;font-family:var(--sans)}
+.register-modal form{display:flex;flex-direction:column;gap:14px;text-align:left}
+.register-modal label{color:var(--dim);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:5px;font-family:var(--mono)}
+.register-modal input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,0.3);color:#fff;font-size:14px;font-family:var(--sans);outline:none;transition:0.3s}
+.register-modal input:focus{border-color:rgba(93,120,255,0.4);box-shadow:0 0 20px rgba(93,120,255,0.1)}
+.register-modal .btn-submit{padding:16px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-weight:700;font-size:15px;font-family:var(--sans);cursor:pointer;transition:0.3s;box-shadow:0 0 30px var(--accent-glow);margin-top:4px}
+.register-modal .btn-submit:hover{background:#4a63e0;transform:scale(1.02)}
+.register-modal .btn-cancel{padding:12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:rgba(255,255,255,0.4);font-size:13px;font-family:var(--sans);cursor:pointer;transition:0.3s}
+.register-modal .btn-cancel:hover{color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.15)}
+#avatarInput{display:none}
+
+.cta-block{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:48px 32px;text-align:center;margin:20px 0 40px;transition:.3s}
+.cta-block:hover{border-color:var(--accent);box-shadow:0 0 30px var(--accent-glow)}
+.cta-block h2{font-size:28px;font-family:var(--sans);color:#fff;margin-bottom:8px}
+.cta-block p{font-family:var(--sans);color:var(--dim);margin-bottom:24px;font-size:16px}
+
+.fp-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);z-index:10003;align-items:center;justify-content:center}
+.fp-modal .fp-content{background:linear-gradient(160deg,rgba(26,19,40,.08) 0%,rgba(14,10,22,.03) 100%);border:1px solid rgba(245,124,0,.35);border-radius:20px;padding:36px;text-align:center;max-width:480px;width:92%;box-shadow:0 40px 80px -30px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06) inset,inset 0 0 30px rgba(245,124,0,.08);transform:scale(.9) translateY(20px);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.fp-modal .fp-content.open{transform:scale(1) translateY(0)}
+.fp-modal .fp-icon{width:64px;height:64px;margin:0 auto 16px;background:rgba(245,124,0,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(245,124,0,.4)}
+.fp-modal .fp-icon span{font-size:28px;color:var(--orange);font-family:var(--mono);font-weight:800}
+.fp-modal h2{font-size:22px;font-weight:800;color:#fff;margin:0 0 6px;font-family:var(--sans);letter-spacing:.5px}
+.fp-modal .fp-sub{color:rgba(255,255,255,.45);font-size:13px;margin:0 0 22px;font-family:var(--sans)}
+.fp-modal .fp-warn{text-align:left;padding:16px 18px;border-radius:14px;background:rgba(245,124,0,.06);border:1px solid rgba(245,124,0,.25);margin-bottom:16px}
+.fp-modal .fp-warn-title{color:var(--orange);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:1.4px;margin-bottom:8px;font-family:var(--sans);display:flex;align-items:center;gap:8px}
+.fp-modal .fp-warn ul{list-style:none;padding:0;margin:0}
+.fp-modal .fp-warn li{color:rgba(255,255,255,.65);font-size:13px;font-family:var(--sans);line-height:1.7;padding-left:16px;position:relative}
+.fp-modal .fp-warn li::before{content:'▸';position:absolute;left:0;color:var(--orange)}
+.fp-modal .fp-timer{text-align:center;padding:12px 16px;border-radius:12px;background:rgba(245,124,0,.08);border:1px dashed rgba(245,124,0,.35);margin-bottom:22px;font-family:var(--sans);color:rgba(255,255,255,.7);font-size:13px}
+.fp-modal .fp-timer b{color:var(--orange);font-weight:800}
+.fp-modal .fp-actions{display:flex;gap:10px}
+.fp-modal .fp-go{flex:1;padding:14px;border-radius:12px;border:none;background:var(--orange);color:#fff;font-weight:700;font-size:14px;font-family:var(--sans);cursor:pointer;text-decoration:none;text-align:center;transition:.3s;box-shadow:0 0 24px rgba(245,124,0,.3)}
+.fp-modal .fp-go:hover{background:#e06a00;transform:scale(1.02)}
+.fp-modal .fp-cancel{padding:14px 24px;border-radius:12px;border:1px solid var(--border);background:transparent;color:rgba(255,255,255,.5);font-weight:600;font-size:14px;font-family:var(--sans);cursor:pointer;transition:.3s}
+.fp-modal .fp-cancel:hover{color:#fff;border-color:rgba(255,255,255,.2)}
+
+.faq-item{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:.3s}
+.faq-item:hover{border-color:rgba(93,120,255,.2)}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 26px;background:none;border:none;color:#fff;font-size:15px;font-weight:600;font-family:var(--sans);cursor:pointer;text-align:left}
+.faq-q .plus{color:var(--accent);font-size:20px;transition:transform .3s;flex-shrink:0}
+.faq-item.open .plus{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1)}
+.faq-a p{padding:0 26px 22px;color:var(--dim);font-size:14px;font-family:var(--sans);line-height:1.8}
+.faq-grid{display:flex;flex-direction:column;gap:14px;max-width:820px;margin:0 auto}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.step-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 28px;overflow:hidden;transition:.4s}
+.step-card:hover{transform:translateY(-6px);border-color:rgba(93,120,255,.3);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.step-num{font-size:56px;font-weight:800;font-family:var(--mono);background:linear-gradient(135deg,var(--accent),transparent);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:18px}
+.step-card h3{font-size:17px;font-weight:700;color:#fff;margin-bottom:10px;font-family:var(--sans)}
+.step-card p{color:var(--dim);font-size:13px;font-family:var(--sans);line-height:1.7}
+
+@media(max-width:1180px){.header-nav a{padding:8px 6px;font-size:12px}.header-nav{gap:2px}}
+@media(max-width:1100px){.price-grid{grid-template-columns:1fr;max-width:500px}.header{flex-wrap:wrap}}
+@media(max-width:900px){.steps{grid-template-columns:1fr}}
+@media(max-width:768px){.container{padding:0 24px}.hero-stats{flex-direction:column;gap:24px;padding:32px}.contact-grid{flex-direction:column;align-items:center}.security-banner{padding:32px 24px}.cursor-glow{display:none}.header{flex-direction:column;align-items:stretch;gap:10px}.header-nav{justify-content:center;flex-wrap:wrap}.account-panel{width:100%;right:-100%}}
+@media(max-width:480px){.hero h1{font-size:32px}.section-title{font-size:28px}.contact-card{min-width:100%;padding:20px}.fp-modal .fp-actions{flex-direction:column}.hero-buttons{flex-direction:column;width:100%}.hero-buttons a{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="noise"></div>
+<div class="star-field" id="starField"></div>
+<canvas id="stars-canvas"></canvas>
+
+<div class="container">
+
+    <header class="header">
+        <div class="logo"><span class="logo-dot"></span>MegaBoss.wtf</div>
+        <div class="header-nav">
+            <a href="#pricing" data-i18n="nav_pricing">Прайс</a>
+            <a href="#faq" data-i18n="nav_faq">FAQ</a>
+            <a href="#contact" data-i18n="nav_contacts">Контакты</a>
+            <div class="lang-switch">
+                <button type="button" id="lang-ru" class="active" onclick="setLang('ru')">RU</button>
+                <button type="button" id="lang-en" onclick="setLang('en')">EN</button>
+            </div>
+            <div class="currency-switch" id="currencySwitch">
+                <button class="currency-btn" onclick="toggleCurrencyDropdown(event)">
+                    <span class="flag" id="currencyFlag">🇷🇺</span>
+                    <span class="code" id="currencyCode">RUB</span>
+                    <i class="fas fa-chevron-down" style="font-size:9px;opacity:0.5;"></i>
+                </button>
+                <div class="currency-dropdown" id="currencyDropdown">
+                    <button class="currency-option" onclick="selectCurrency('ru')"><span class="flag">🇷🇺</span><span class="name">Россия</span><span class="code">RUB</span></button>
+                    <button class="currency-option" onclick="selectCurrency('ua')"><span class="flag">🇺🇦</span><span class="name">Україна</span><span class="code">UAH</span></button>
+                    <button class="currency-option" onclick="selectCurrency('kz')"><span class="flag">🇰🇿</span><span class="name">Казахстан</span><span class="code">KZT</span></button>
+                    <button class="currency-option" onclick="selectCurrency('us')"><span class="flag">🇺🇸</span><span class="name">America</span><span class="code">USD</span></button>
+                </div>
+            </div>
+            <a href="#" class="btn-outline" onclick="openRegisterModal(event)" data-i18n="nav_register">Регистрация</a>
+            <a href="#" class="btn-outline" onclick="openAccountPanel(event)" data-i18n="nav_login">Войти</a>
+            <a href="#" onclick="buyCurrent(event)" class="btn-primary" data-i18n="nav_buy">Приобрести доступ</a>
+        </div>
+    </header>
+
+    <section class="hero" id="hero">
+        <div class="hero-inner">
+            <div class="hero-panel">
+                <div class="hero-badge"><span class="hero-badge-dot"></span> <span data-i18n="hero_badge">Быстрый чекаут · Ключ на почту</span></div>
+                <div class="hero-subtitle" data-i18n="hero_subtitle">Магазин ПО · Цифровые лицензии</div>
+                <h1>
+                    <span data-i18n="hero_title_1">Премиум-лицензии</span><br>
+                    <span data-i18n="hero_title_2">для </span><span class="gradient" data-i18n="hero_title_3">RobRun (Steam)</span>
+                </h1>
+                <p data-i18n="hero_sub">Доступ в пару кликов: войдите, оплатите — лицензия появится в личном кабинете.</p>
+
+                <div class="hero-pills">
+                    <span class="hero-pill"><i class="fas fa-check-circle" style="color:var(--accent)"></i> <span data-i18n="hero_pill1">Мгновенная выдача</span></span>
+                    <span class="hero-pill"><i class="fas fa-lock" style="color:var(--accent)"></i> <span data-i18n="hero_pill2">Безопасная оплата</span></span>
+                    <span class="hero-pill"><i class="fas fa-shield-alt" style="color:var(--accent)"></i> <span data-i18n="hero_pill3">Windows 10/11</span></span>
+                </div>
+
+                <div class="hero-buttons">
+                    <a href="#" onclick="buyCurrent(event)" class="btn-primary">
+                        <span data-i18n="hero_btn1">Получить доступ</span> <i class="fas fa-chevron-right" style="font-size:12px"></i>
+                    </a>
+                    <a href="#features" class="btn-outline">
+                        <span data-i18n="hero_btn2">Узнать больше</span> <i class="fas fa-chevron-down" style="font-size:12px"></i>
+                    </a>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="hero-stat"><div class="num" data-count="380">380<span>+</span></div><div class="label" data-i18n="stat_settings">Настроек</div></div>
+                    <div class="hero-stat-sep"></div>
+                    <div class="hero-stat"><div class="num">0</div><div class="label" data-i18n="stat_detects">Детектов</div></div>
+                    <div class="hero-stat-sep"></div>
+                    <div class="hero-stat"><div class="num" id="statSpoofNum" data-count="200">200<span>+</span></div><div class="label" data-i18n="stat_bypass">Обходов</div></div>
+                </div>
+            </div>
+        </div>
+        <div class="scroll-indicator visible" id="scrollIndicator"><div class="mouse"><div class="wheel"></div></div></div>
+    </section>
+
+    <section class="section" id="pricing">
+        <div class="section-header reveal">
+            <div class="section-label" data-i18n="price_label">Тарифы</div>
+            <h2 class="section-title"><span class="gradient" data-i18n="price_title">Доступ к софту</span></h2>
+        </div>
+        <div class="price-grid" id="priceGrid"></div>
+    </section>
+
+    <section class="section" id="start">
+        <div class="section-header reveal">
+            <div class="section-label" data-i18n="start_label">Старт</div>
+            <h2 class="section-title"><span class="gradient" data-i18n="start_title">Начать за 3 шага</span></h2>
+        </div>
+        <div class="steps reveal">
+            <div class="step-card"><div class="step-num">01</div><h3 data-i18n="step1_t">Оплата</h3><p data-i18n="step1_d">Выберите тариф и оплатите удобным способом — DonationAlerts моментально, или напишите в Discord для оплаты картой/криптой. FunPay — через магазин с ручной выдачей.</p></div>
+            <div class="step-card"><div class="step-num">02</div><h3 data-i18n="step2_t">Выдача доступа</h3><p data-i18n="step2_d">Ключ и инструкция приходят в течение пары минут. Лоадер скачивается в один клик, установка не требует танцев с бубном.</p></div>
+            <div class="step-card"><div class="step-num">03</div><h3 data-i18n="step3_t">Игра</h3><p data-i18n="step3_d">Запускаете, вводите ключ, настраиваете конфиг под себя. Облачные конфиги синхронизируют настройки на всех устройствах.</p></div>
+        </div>
+    </section>
+
+    <section class="section" id="faq">
+        <div class="section-header reveal">
+            <div class="section-label">FAQ</div>
+            <h2 class="section-title"><span class="gradient" data-i18n="faq_title">Частые вопросы</span></h2>
+        </div>
+        <div class="faq-grid reveal">
+            <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span data-i18n="faq1_q">На каких серверах работает?</span><span class="plus">+</span></button><div class="faq-a"><p data-i18n="faq1_a">Полная версия работает на официальных серверах RobRun (Steam).</p></div></div>
+            <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span data-i18n="faq2_q">Что делать, если что-то не запускается?</span><span class="plus">+</span></button><div class="faq-a"><p data-i18n="faq2_a">Напишите в Discord megabro69, техподдержка поможет решить любую проблему.</p></div></div>
+            <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span data-i18n="faq3_q">Можно ли перенести подписку на другой ПК?</span><span class="plus">+</span></button><div class="faq-a"><p data-i18n="faq3_a">Да, встроенные HWID-спуферы и сброс привязки доступны по запросу в поддержке.</p></div></div>
+            <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span data-i18n="faq4_q">Есть ли пробный период?</span><span class="plus">+</span></button><div class="faq-a"><p data-i18n="faq4_a">Тариф на 1 день стоит всего 290 рублей — этого достаточно, чтобы всё проверить.</p></div></div>
+            <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)"><span data-i18n="faq5_q">Как обновляется софт после выхода нового патча?</span><span class="plus">+</span></button><div class="faq-a"><p data-i18n="faq5_a">Обновления в течение 24 часов после обновления игры, бесплатно и автоматически.</p></div></div>
+        </div>
+    </section>
+
+    <div class="cta-block reveal">
+        <h2 data-i18n="cta_title">Готов начать?</h2>
+        <p data-i18n="cta_sub">Присоединяйся к сообществу MegaBoss.wtf и получи полный контроль над игрой.</p>
+        <a href="#" onclick="buyCurrent(event)" class="btn-primary"><span data-i18n="cta_btn">Приобрести</span> <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <section class="section" id="contact">
+        <div class="section-header reveal">
+            <div class="section-label" data-i18n="contact_label">Связь</div>
+            <h2 class="section-title"><span class="gradient" data-i18n="contact_title">Поддержка</span></h2>
+        </div>
+        <div class="contact-grid reveal">
+            <a href="#" onclick="copyDiscord(event)" class="contact-card">
+                <div class="contact-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path></svg></div>
+                <div class="contact-info"><div class="label">Discord</div><div class="value">megabro69</div></div>
+            </a>
+            <a href="https://dalink.to/megabozz" target="_blank" class="contact-card">
+                <div class="contact-icon"><svg viewBox="0 0 24 24" fill="currentColor" style="color:#f57c00;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-4H8l4-6v4h3l-4 6z"/></svg></div>
+                <div class="contact-info"><div class="label">DonationAlerts</div><div class="value">MegaBro69</div></div>
+            </a>
+        </div>
+        <p style="text-align:center;margin-top:20px;color:var(--dim);font-size:12px;font-family:var(--mono);" data-i18n="contact_note">Техподдержка для всех лицензий.</p>
+    </section>
+
+    <footer class="footer" style="padding:24px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;font-family:var(--mono);color:var(--dim);">
+        <span data-i18n="footer_copy">© 2026 MegaBoss.wtf. Все права защищены.</span>
+        <span>
+            <a href="#" onclick="buyCurrent(event)" style="font-family:var(--mono);color:var(--dim);text-decoration:none;margin-left:16px;">FunPay</a>
+            <a href="#" data-i18n="footer_policy" style="font-family:var(--mono);color:var(--dim);text-decoration:none;margin-left:16px;">Политика</a>
+        </span>
+    </footer>
+</div>
+
+<!-- РЕГИСТРАЦИЯ -->
+<div class="register-modal" id="registerModal">
+    <div class="modal-content">
+        <div class="modal-icon"><span>M</span></div>
+        <h2 data-i18n="reg_title">Создание аккаунта</h2>
+        <p class="sub" data-i18n="reg_sub">Введите данные для регистрации</p>
+        <form onsubmit="handleRegister(event)">
+            <div><label data-i18n="reg_user">Имя пользователя</label><input type="text" id="regUsername" required placeholder="Введите ник" minlength="2"></div>
+            <div><label data-i18n="reg_pass">Пароль</label><input type="password" id="regPassword" required placeholder="Минимум 6 символов" minlength="6"></div>
+            <button type="submit" class="btn-submit" data-i18n="reg_submit">Зарегистрироваться</button>
+            <button type="button" class="btn-cancel" onclick="closeRegisterModal()" data-i18n="reg_cancel">Отмена</button>
+        </form>
+    </div>
+</div>
+
+<!-- АККАУНТ -->
+<div class="account-panel" id="accountPanel">
+    <div id="account-stars"><canvas id="accountStarsCanvas"></canvas></div>
+    <div class="account-panel-header">
+        <h2 data-i18n="acc_title">Личный кабинет</h2>
+        <button class="account-close" onclick="closeAccountPanel()">✕</button>
+    </div>
+    <div class="account-body">
+        <div class="account-avatar-wrapper">
+            <div class="account-avatar" id="accountAvatar" onclick="document.getElementById('avatarInput').click()"><span id="avatarText">M</span><div class="change-avatar-hint">✎</div></div>
+            <input type="file" id="avatarInput" accept="image/*" onchange="handleAvatarChange(event)">
+        </div>
+        <div class="account-name" id="accountDisplayName" data-i18n="acc_user">Пользователь</div>
+        <div class="account-stats">
+            <div class="account-stat"><div class="num active">●</div><span class="label" data-i18n="acc_status">Статус</span></div>
+            <div class="account-stat"><div class="num" style="color:var(--dim);">✕</div><span class="label" data-i18n="acc_sub">Подписка</span></div>
+        </div>
+        <div class="account-divider"></div>
+        <div class="account-menu">
+            <button class="account-menu-item" onclick="showToast(t('acc_settings'))"><span class="icon">⚙</span> <span data-i18n="acc_settings">Настройки</span><span class="arrow">→</span></button>
+            <button class="account-menu-item" onclick="showToast(t('acc_subs'))"><span class="icon">📦</span> <span data-i18n="acc_subs">Подписки</span><span class="arrow">→</span></button>
+            <button class="account-menu-item" onclick="showToast(t('acc_history'))"><span class="icon">📜</span> <span data-i18n="acc_history">История</span><span class="arrow">→</span></button>
+            <button class="account-menu-item danger" onclick="handleLogout()"><span class="icon">🚪</span> <span data-i18n="acc_logout">Выйти</span><span class="arrow">→</span></button>
+        </div>
+    </div>
+    <div class="account-footer">MegaBoss.wtf</div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-icon">✓</div><span id="toastMessage">Готово</span></div>
+
+<!-- ПОКУПКА -->
+<div id="buyModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(12px);z-index:10000;align-items:center;justify-content:center;">
+    <div style="background:linear-gradient(160deg,rgba(26,19,40,0.08) 0%,rgba(14,10,22,0.03) 100%);border:1px solid rgba(93,120,255,0.3);border-radius:20px;padding:40px;text-align:center;max-width:560px;width:92%;box-shadow:0 40px 80px -30px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.08) inset,0 1px 0 rgba(255,255,255,0.15) inset,inset 0 0 30px rgba(93,120,255,0.08);transform:scale(0.9) translateY(20px);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);">
+        <div style="margin-bottom:16px;"><div style="width:64px;height:64px;margin:0 auto;background:rgba(93,120,255,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(93,120,255,0.3);"><span style="font-size:28px;color:var(--accent);font-family:var(--mono);font-weight:700;">M</span></div></div>
+        <h2 style="font-size:24px;font-weight:800;color:#fff;margin:0 0 6px;font-family:var(--sans);" data-i18n="buy_title">Оформление покупки</h2>
+        <p style="color:rgba(255,255,255,0.5);font-size:14px;margin:0 0 6px;font-family:var(--sans);"><span id="buyProduct" style="color:#fff;font-weight:600;"></span></p>
+        <p style="color:rgba(255,255,255,0.5);font-size:14px;margin:0 0 12px;font-family:var(--sans);"><span id="buyPlan">30 Дней</span> — <span id="buyPrice" style="color:var(--accent);font-weight:700;">500 ₽</span></p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="#" onclick="event.preventDefault();navigator.clipboard.writeText('megabro69');closeBuyModal();showToast(t('toast_discord_copied'));" style="flex:1;min-width:140px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px;border:1px solid rgba(93,120,255,0.2);border-radius:16px;background:rgba(0,0,0,0.2);text-decoration:none;transition:border-color 0.2s,background 0.2s;" onmouseover="this.style.borderColor='rgba(93,120,255,0.5)';this.style.background='rgba(93,120,255,0.06)'" onmouseout="this.style.borderColor='rgba(93,120,255,0.2)';this.style.background='rgba(0,0,0,0.2)'">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="32" height="32" style="color:#5865F2;"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                <div style="color:#fff;font-weight:600;font-size:14px;font-family:var(--sans);">Discord</div>
+                <div style="color:rgba(255,255,255,0.4);font-size:11px;font-family:var(--sans);" data-i18n="buy_copy_nick">Скопировать ник</div>
+            </a>
+            <a href="https://dalink.to/megabozz" target="_blank" style="flex:1;min-width:140px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px;border:1px solid rgba(93,120,255,0.2);border-radius:16px;background:rgba(0,0,0,0.2);text-decoration:none;transition:border-color 0.2s,background 0.2s;" onmouseover="this.style.borderColor='rgba(93,120,255,0.5)';this.style.background='rgba(93,120,255,0.06)'" onmouseout="this.style.borderColor='rgba(93,120,255,0.2)';this.style.background='rgba(0,0,0,0.2)'">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="32" height="32" style="color:#f57c00;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-4H8l4-6v4h3l-4 6z"/></svg>
+                <div style="color:#fff;font-weight:600;font-size:14px;font-family:var(--sans);">DonationAlerts</div>
+                <div style="color:rgba(255,255,255,0.4);font-size:11px;font-family:var(--sans);" data-i18n="buy_instant">Моментальная покупка</div>
+            </a>
+            <a href="#" onclick="event.preventDefault();closeBuyModal();openFunPayModal();" style="flex:1;min-width:140px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px;border:1px solid rgba(245,124,0,0.25);border-radius:16px;background:rgba(0,0,0,0.2);text-decoration:none;transition:border-color 0.2s,background 0.2s;" onmouseover="this.style.borderColor='rgba(245,124,0,0.6)';this.style.background='rgba(245,124,0,0.06)'" onmouseout="this.style.borderColor='rgba(245,124,0,0.25)';this.style.background='rgba(0,0,0,0.2)'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="32" height="32" style="color:#f57c00;"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="12" cy="14.5" r="1.5"/></svg>
+                <div style="color:#fff;font-weight:600;font-size:14px;font-family:var(--sans);">FunPay</div>
+                <div style="color:rgba(255,255,255,0.4);font-size:11px;font-family:var(--sans);" data-i18n="buy_shop">Через магазин</div>
+            </a>
+            <a href="#" onclick="event.preventDefault();copyTelegramStars();" style="flex:1;min-width:140px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px;border:1px solid rgba(255,205,70,0.3);border-radius:16px;background:rgba(0,0,0,0.2);text-decoration:none;transition:border-color 0.2s,background 0.2s;" onmouseover="this.style.borderColor='rgba(255,205,70,0.7)';this.style.background='rgba(255,205,70,0.06)'" onmouseout="this.style.borderColor='rgba(255,205,70,0.3)';this.style.background='rgba(0,0,0,0.2)'">
+                <div style="font-size:32px;line-height:1;color:#ffcd46;">⭐</div>
+                <div style="color:#fff;font-weight:600;font-size:14px;font-family:var(--sans);">Telegram Stars</div>
+                <div id="buyStarsAmount" style="color:#ffcd46;font-size:12px;font-weight:700;font-family:var(--mono);">— ⭐</div>
+                <div style="color:rgba(255,255,255,0.4);font-size:11px;font-family:var(--sans);">Скопировать сумму</div>
+            </a>
+            <a href="#" onclick="event.preventDefault();closeBuyModal();openCryptoModal();" style="flex:1;min-width:140px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px;border:1px solid rgba(247,147,26,0.25);border-radius:16px;background:rgba(0,0,0,0.2);text-decoration:none;transition:border-color 0.2s,background 0.2s;" onmouseover="this.style.borderColor='rgba(247,147,26,0.6)';this.style.background='rgba(247,147,26,0.06)'" onmouseout="this.style.borderColor='rgba(247,147,26,0.25)';this.style.background='rgba(0,0,0,0.2)'">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="32" height="32" style="color:#f7931a;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.2 8.9c.2-1.3-.8-2-2.1-2.4l.4-1.7-1.1-.3-.4 1.6c-.3-.1-.6-.1-.9-.2l.4-1.6-1.1-.3-.4 1.7c-.2-.1-.5-.1-.7-.2l-1.5-.4-.3 1.2s.8.2.8.2c.5.1.5.4.5.6l-1 4.1c0 .1-.1.3-.4.2 0 0-.8-.2-.8-.2l-.6 1.3 1.4.4c.3.1.5.1.8.2l-.4 1.7 1.1.3.4-1.7c.3.1.5.2.8.2l-.4 1.7 1.1.3.4-1.7c1.9.4 3.2.2 3.8-1.5.5-1.3 0-2.1-.9-2.6.7-.2 1.2-.6 1.3-1.5zm-2.5 3.3c-.3 1.4-2.6.6-3.4.4l.6-2.4c.8.2 3.1.6 2.8 2zm.3-3.3c-.3 1.2-2.2.6-2.8.4l.5-2.2c.6.1 2.6.5 2.3 1.8z"/></svg>
+                <div style="color:#fff;font-weight:600;font-size:14px;font-family:var(--sans);">Crypto</div>
+                <div style="color:rgba(255,255,255,0.4);font-size:11px;font-family:var(--sans);" data-i18n="buy_crypto">Discord megabro69</div>
+            </a>
+        </div>
+        <button onclick="closeBuyModal()" style="margin-top:20px;padding:10px 32px;border:1px solid rgba(255,255,255,0.1);border-radius:10px;background:transparent;color:rgba(255,255,255,0.5);font-weight:600;font-size:13px;cursor:pointer;font-family:var(--sans);" data-i18n="buy_cancel">Отмена</button>
+    </div>
+</div>
+
+<!-- FUNPAY -->
+<div class="fp-modal" id="funPayModal">
+    <div class="fp-content" id="fpContent">
+        <div class="fp-icon"><span>₽</span></div>
+        <h2 data-i18n="fp_title">Оплата через FunPay</h2>
+        <p class="fp-sub" data-i18n="fp_sub">Прежде чем перейти — прочитай важное</p>
+        <div class="fp-warn">
+            <div class="fp-warn-title"><i class="fas fa-exclamation-triangle"></i> <span data-i18n="fp_warn_title">Внимание: неэффективный способ</span></div>
+            <ul>
+                <li data-i18n-html="fp_warn_1">FunPay обрабатывает заказы <b>вручную</b> — задержка выдачи до <b>2 дней</b>.</li>
+                <li data-i18n="fp_warn_2">Автоматическая выдача недоступна: данные придут только после подтверждения продавца.</li>
+                <li data-i18n-html="fp_warn_3">Если нужен моментальный доступ — используй <b>Discord</b> или <b>DonationAlerts</b>.</li>
+                <li data-i18n="fp_warn_4">Оплата возврату не подлежит после подтверждения заказа.</li>
+            </ul>
+        </div>
+        <div class="fp-timer"><span data-i18n="fp_time">Ожидаемое время выдачи:</span> <b id="fpTimerValue" data-i18n="fp_time_val">до 48 часов</b></div>
+        <div class="fp-actions">
+            <a href="https://funpay.com/users/21621534/" target="_blank" rel="noopener" class="fp-go" onclick="closeFunPayModal()" data-i18n="fp_go">Всё понятно, перейти</a>
+            <button class="fp-cancel" onclick="closeFunPayModal()" data-i18n="fp_cancel">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<!-- CRYPTO -->
+<div class="fp-modal" id="cryptoModal">
+    <div class="fp-content" id="cryptoContent" style="border-color:rgba(247,147,26,.35);box-shadow:0 40px 80px -30px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06) inset,inset 0 0 30px rgba(247,147,26,.08);">
+        <div class="fp-icon" style="background:rgba(247,147,26,.12);border-color:rgba(247,147,26,.4);"><span style="color:#f7931a;">₿</span></div>
+        <h2 data-i18n="crypto_title">Оплата криптовалютой</h2>
+        <p class="fp-sub" data-i18n="crypto_sub">Оплата вручную через Discord</p>
+        <div class="fp-warn" style="background:rgba(247,147,26,.06);border-color:rgba(247,147,26,.25);">
+            <div class="fp-warn-title" style="color:#f7931a;"><i class="fas fa-coins"></i> <span data-i18n="crypto_warn_title">Как оплатить криптой</span></div>
+            <ul>
+                <li data-i18n-html="crypto_warn_1">Напишите в Discord на ник <b>megabro69</b> — это обязательное условие оплаты криптой.</li>
+                <li data-i18n="crypto_warn_2">Укажите тариф, валюту (BTC / USDT / ETH и др.) и сеть.</li>
+                <li data-i18n="crypto_warn_3">Продавец пришлёт адрес кошелька и подтвердит курс.</li>
+                <li data-i18n="crypto_warn_4">Доступ выдаётся вручную после подтверждения транзакции.</li>
+            </ul>
+        </div>
+        <div class="fp-timer" style="background:rgba(247,147,26,.08);border-color:rgba(247,147,26,.35);">
+            <span data-i18n="crypto_nick_label">Ник для связи:</span> <b style="color:#f7931a;">megabro69</b>
+        </div>
+        <div class="fp-actions" style="flex-wrap:wrap;">
+            <button class="fp-go" style="background:#f7931a;box-shadow:0 0 24px rgba(247,147,26,.3);" onclick="event.preventDefault();navigator.clipboard.writeText('megabro69');showToast(t('toast_discord_copied'));" data-i18n="crypto_copy">Скопировать ник megabro69</button>
+            <button class="fp-cancel" onclick="closeCryptoModal()" data-i18n="crypto_cancel">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ==================== I18N ==================== */
+const I18N = {
+  ru: {
+    nav_pricing:'Прайс', nav_faq:'FAQ', nav_contacts:'Контакты',
+    nav_register:'Регистрация', nav_login:'Войти', nav_buy:'Приобрести доступ',
+    hero_badge:'Быстрый чекаут · Ключ на почту',
+    hero_subtitle:'Магазин ПО · Цифровые лицензии',
+    hero_title_1:'Премиум-лицензии',
+    hero_title_2:'для ',
+    hero_title_3:'RobRun (Steam)',
+    hero_sub:'Доступ в пару кликов: войдите, оплатите — лицензия появится в личном кабинете.',
+    hero_pill1:'Мгновенная выдача', hero_pill2:'Безопасная оплата', hero_pill3:'Windows 10/11',
+    hero_btn1:'Получить доступ', hero_btn2:'Узнать больше',
+    stat_settings:'Настроек', stat_detects:'Детектов', stat_bypass:'Обходов',
+    price_label:'Тарифы', price_title:'Доступ к софту',
+    start_label:'Старт', start_title:'Начать за 3 шага',
+    step1_t:'Оплата', step1_d:'Выберите тариф и оплатите удобным способом — DonationAlerts моментально, или напишите в Discord для оплаты картой/криптой. FunPay — через магазин с ручной выдачей.',
+    step2_t:'Выдача доступа', step2_d:'Ключ и инструкция приходят в течение пары минут. Лоадер скачивается в один клик, установка не требует танцев с бубном.',
+    step3_t:'Игра', step3_d:'Запускаете, вводите ключ, настраиваете конфиг под себя. Облачные конфиги синхронизируют настройки на всех устройствах.',
+    faq_title:'Частые вопросы',
+    faq1_q:'На каких серверах работает?', faq1_a:'Полная версия работает на официальных серверах RobRun (Steam).',
+    faq2_q:'Что делать, если что-то не запускается?', faq2_a:'Напишите в Discord megabro69, техподдержка поможет решить любую проблему.',
+    faq3_q:'Можно ли перенести подписку на другой ПК?', faq3_a:'Да, встроенные HWID-спуферы и сброс привязки доступны по запросу в поддержке.',
+    faq4_q:'Есть ли пробный период?', faq4_a:'Тариф на 1 день стоит всего 290 рублей — этого достаточно, чтобы всё проверить.',
+    faq5_q:'Как обновляется софт после выхода нового патча?', faq5_a:'Обновления в течение 24 часов после обновления игры, бесплатно и автоматически.',
+    cta_title:'Готов начать?', cta_sub:'Присоединяйся к сообществу MegaBoss.wtf и получи полный контроль над игрой.', cta_btn:'Приобрести',
+    contact_label:'Связь', contact_title:'Поддержка', contact_note:'Техподдержка для всех лицензий.',
+    footer_copy:'© 2026 MegaBoss.wtf. Все права защищены.', footer_policy:'Политика',
+    reg_title:'Создание аккаунта', reg_sub:'Введите данные для регистрации', reg_user:'Имя пользователя', reg_pass:'Пароль', reg_submit:'Зарегистрироваться', reg_cancel:'Отмена',
+    acc_title:'Личный кабинет', acc_user:'Пользователь', acc_status:'Статус', acc_sub:'Подписка',
+    acc_settings:'Настройки', acc_subs:'Подписки', acc_history:'История', acc_logout:'Выйти',
+    buy_title:'Оформление покупки', buy_copy_nick:'Скопировать ник', buy_instant:'Моментальная покупка', buy_shop:'Через магазин', buy_cancel:'Отмена',
+    buy_crypto:'Discord megabro69',
+    fp_title:'Оплата через FunPay', fp_sub:'Прежде чем перейти — прочитай важное', fp_warn_title:'Внимание: неэффективный способ',
+    fp_warn_1:'FunPay обрабатывает заказы <b>вручную</b> — задержка выдачи до <b>2 дней</b>.',
+    fp_warn_2:'Автоматическая выдача недоступна: данные придут только после подтверждения продавца.',
+    fp_warn_3:'Если нужен моментальный доступ — используй <b>Discord</b> или <b>DonationAlerts</b>.',
+    fp_warn_4:'Оплата возврату не подлежит после подтверждения заказа.',
+    fp_time:'Ожидаемое время выдачи:', fp_time_val:'до 48 часов', fp_go:'Всё понятно, перейти', fp_cancel:'Отмена',
+    crypto_title:'Оплата криптовалютой', crypto_sub:'Оплата вручную через Discord',
+    crypto_warn_title:'Как оплатить криптой',
+    crypto_warn_1:'Напишите в Discord на ник <b>megabro69</b> — это обязательное условие оплаты криптой.',
+    crypto_warn_2:'Укажите тариф, валюту (BTC / USDT / ETH и др.) и сеть.',
+    crypto_warn_3:'Продавец пришлёт адрес кошелька и подтвердит курс.',
+    crypto_warn_4:'Доступ выдаётся вручную после подтверждения транзакции.',
+    crypto_nick_label:'Ник для связи:', crypto_copy:'Скопировать ник megabro69', crypto_cancel:'Закрыть',
+    toast_discord_copied:'Ник Discord скопирован', toast_avatar:'Аватарка обновлена', toast_welcome:'Добро пожаловать, ',
+    toast_logout:'Вы вышли из аккаунта', toast_register_first:'Сначала зарегистрируйтесь',
+    toast_name_taken:'Это имя занято. Выберите другое', toast_name_invalid:'Введите корректный ник (мин. 2 символа)',
+    toast_pass_invalid:'Пароль должен быть минимум 6 символов',
+    duration_1d:'1 день', duration_3d:'3 дня', duration_7d:'7 дней', duration_30d:'30 дней', duration_90d:'90 дней',
+    buy_btn:'Купить'
+  },
+  en: {
+    nav_pricing:'Pricing', nav_faq:'FAQ', nav_contacts:'Contacts',
+    nav_register:'Sign up', nav_login:'Log in', nav_buy:'Buy access',
+    hero_badge:'Fast checkout · Key via email',
+    hero_subtitle:'Software Store · Digital licenses',
+    hero_title_1:'Premium licenses',
+    hero_title_2:'for ',
+    hero_title_3:'RobRun (Steam)',
+    hero_sub:'Access in a few clicks: log in, pay — the license appears in your account.',
+    hero_pill1:'Instant delivery', hero_pill2:'Secure payment', hero_pill3:'Windows 10/11',
+    hero_btn1:'Get access', hero_btn2:'Learn more',
+    stat_settings:'Settings', stat_detects:'Detects', stat_bypass:'Bypasses',
+    price_label:'Pricing', price_title:'Software access',
+    start_label:'Start', start_title:'Start in 3 steps',
+    step1_t:'Payment', step1_d:'Pick a plan and pay conveniently — instant via DonationAlerts, or message us on Discord for card/crypto. FunPay — manual store delivery.',
+    step2_t:'Access delivery', step2_d:'Key and instructions arrive within a couple of minutes. Loader downloads in one click, no ritual installation.',
+    step3_t:'Play', step3_d:'Launch, enter your key, tune the config. Cloud configs sync settings across devices.',
+    faq_title:'Frequently asked',
+    faq1_q:'Which servers does it work on?', faq1_a:'The full version works on official RobRun servers (Steam).',
+    faq2_q:'What if something does not launch?', faq2_a:'Message us on Discord megabro69, tech support will help resolve any issue.',
+    faq3_q:'Can I move the subscription to another PC?', faq3_a:'Yes, built-in HWID spoofers and binding reset are available on request via support.',
+    faq4_q:'Is there a trial period?', faq4_a:'The 1-day plan costs only 290 rubles — enough to test everything.',
+    faq5_q:'How is the software updated after a new patch?', faq5_a:'Updates ship within 24 hours after the game update, free and automatic.',
+    cta_title:'Ready to start?', cta_sub:'Join the MegaBoss.wtf community and get full control over the game.', cta_btn:'Buy',
+    contact_label:'Contact', contact_title:'Support', contact_note:'Tech support for all licenses.',
+    footer_copy:'© 2026 MegaBoss.wtf. All rights reserved.', footer_policy:'Policy',
+    reg_title:'Create account', reg_sub:'Enter your details to sign up', reg_user:'Username', reg_pass:'Password', reg_submit:'Sign up', reg_cancel:'Cancel',
+    acc_title:'Account', acc_user:'User', acc_status:'Status', acc_sub:'Subscription',
+    acc_settings:'Settings', acc_subs:'Subscriptions', acc_history:'History', acc_logout:'Log out',
+    buy_title:'Checkout', buy_copy_nick:'Copy nickname', buy_instant:'Instant purchase', buy_shop:'Via store', buy_cancel:'Cancel',
+    buy_crypto:'Discord megabro69',
+    fp_title:'Pay via FunPay', fp_sub:'Read this before you proceed', fp_warn_title:'Warning: slow method',
+    fp_warn_1:'FunPay processes orders <b>manually</b> — delivery delay up to <b>2 days</b>.',
+    fp_warn_2:'Auto-delivery is unavailable: data arrives only after seller confirmation.',
+    fp_warn_3:'Need instant access — use <b>Discord</b> or <b>DonationAlerts</b>.',
+    fp_warn_4:'No refunds after order confirmation.',
+    fp_time:'Expected delivery time:', fp_time_val:'up to 48 hours', fp_go:'Got it, proceed', fp_cancel:'Cancel',
+    crypto_title:'Crypto payment', crypto_sub:'Manual payment via Discord',
+    crypto_warn_title:'How to pay with crypto',
+    crypto_warn_1:'Message us on Discord at <b>megabro69</b> — this is required for crypto payment.',
+    crypto_warn_2:'Specify your plan, currency (BTC / USDT / ETH etc.) and network.',
+    crypto_warn_3:'The seller will send the wallet address and confirm the rate.',
+    crypto_warn_4:'Access is delivered manually after transaction confirmation.',
+    crypto_nick_label:'Contact nickname:', crypto_copy:'Copy nickname megabro69', crypto_cancel:'Close',
+    toast_discord_copied:'Discord nickname copied', toast_avatar:'Avatar updated', toast_welcome:'Welcome, ',
+    toast_logout:'You have logged out', toast_register_first:'Please sign up first',
+    toast_name_taken:'This name is taken. Choose another', toast_name_invalid:'Enter a valid nickname (min. 2 chars)',
+    toast_pass_invalid:'Password must be at least 6 characters',
+    duration_1d:'1 Day', duration_3d:'3 Days', duration_7d:'7 Days', duration_30d:'30 Days', duration_90d:'90 Days',
+    buy_btn:'Buy'
+  }
+};
+let currentLang = localStorage.getItem('mb_lang') || 'ru';
+function t(k){ return (I18N[currentLang] && I18N[currentLang][k]) || k; }
+function applyLang(){
+  document.documentElement.lang = currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{ el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+  document.getElementById('lang-ru').classList.toggle('active', currentLang==='ru');
+  document.getElementById('lang-en').classList.toggle('active', currentLang==='en');
+  renderPrices();
+}
+function setLang(lang){ currentLang = lang; localStorage.setItem('mb_lang', lang); applyLang(); }
+
+/* ==================== ВАЛЮТЫ ==================== */
+const CURRENCIES = {
+  ru: { code: 'RUB', flag: '🇷🇺', name: 'Россия', symbol: '₽', rate: 1, format: (v) => v.toFixed(0) + ' ₽' },
+  ua: { code: 'UAH', flag: '🇺🇦', name: 'Україна', symbol: '₴', rate: 0.43, format: (v) => v.toFixed(0) + ' ₴' },
+  kz: { code: 'KZT', flag: '🇰🇿', name: 'Казахстан', symbol: '₸', rate: 5.5, format: (v) => v.toFixed(0) + ' ₸' },
+  us: { code: 'USD', flag: '🇺🇸', name: 'America', symbol: '$', rate: 0.011, format: (v) => '$' + v.toFixed(2) }
+};
+let currentCurrency = localStorage.getItem('mb_currency') || 'ru';
+function getCurrency(){ return CURRENCIES[currentCurrency] || CURRENCIES.ru; }
+function convertPrice(rubPrice){ return Math.round(rubPrice * getCurrency().rate); }
+function formatPrice(rubPrice){ return getCurrency().format(convertPrice(rubPrice)); }
+function updateCurrencyUI(){
+  const c = getCurrency();
+  document.getElementById('currencyFlag').textContent = c.flag;
+  document.getElementById('currencyCode').textContent = c.code;
+  document.querySelectorAll('.currency-option').forEach(opt => {
+    opt.classList.toggle('active', opt.getAttribute('data-currency') === currentCurrency);
+  });
+}
+function selectCurrency(code){
+  currentCurrency = code;
+  localStorage.setItem('mb_currency', code);
+  updateCurrencyUI();
+  renderPrices();
+  closeCurrencyDropdown();
+  const buyModal = document.getElementById('buyModal');
+  if(buyModal && buyModal.style.display === 'flex'){
+    document.getElementById('buyPrice').textContent = formatPrice(currentBuyPriceRub);
+    updateTelegramStarsAmount();
+  }
+}
+function toggleCurrencyDropdown(e){ e.stopPropagation(); document.getElementById('currencyDropdown').classList.toggle('open'); }
+function closeCurrencyDropdown(){ document.getElementById('currencyDropdown').classList.remove('open'); }
+document.addEventListener('click', function(e){ if(!e.target.closest('.currency-switch')) closeCurrencyDropdown(); });
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.currency-option').forEach((opt, idx) => {
+    const codes = ['ru','ua','kz','us'];
+    opt.setAttribute('data-currency', codes[idx]);
+  });
+  updateCurrencyUI();
+});
+
+/* ==================== ТАРИФЫ ==================== */
+const PLANS = [
+  { key:'duration_1d',  price:290,  oldPrice:'',    perDay:'290 GCC / день', discount:null, best:false },
+  { key:'duration_3d',  price:542,  oldPrice:'',    perDay:'181 GCC / день', discount:'-37%', best:false },
+  { key:'duration_7d',  price:1085, oldPrice:'',    perDay:'155 GCC / день', discount:'-46%', best:false },
+  { key:'duration_30d', price:2532, oldPrice:'',    perDay:'84 GCC / день', discount:'-70%', best:true  }
+];
+
+function renderPrices(){
+  const grid = document.getElementById('priceGrid'); if(!grid) return;
+  grid.innerHTML = PLANS.map((p, idx)=>{
+    const priceDisplay = formatPrice(p.price);
+    const isSelected = idx === 0;
+    const isBest = p.best;
+    
+    return `<div class="price-card ${isSelected?'selected':''} ${isBest?'best':''}" onclick="selectPlan(this, ${idx})">
+      <div class="price-left">
+        <div class="price-radio"><div class="price-radio-inner"></div></div>
+        <div class="price-info">
+          <div class="price-title">
+            ${t(p.key)}
+            ${p.discount ? `<span class="price-badge">${p.discount}</span>` : ''}
+          </div>
+          <div class="price-sub"><span>${p.perDay}</span></div>
+        </div>
+      </div>
+      <div class="price-right">
+        <div class="price-val">
+          ≈ ${priceDisplay.replace(/[₽₴₸$]/g,'')}<span class="sym">${getCurrency().symbol}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectPlan(el, idx){
+  document.querySelectorAll('.price-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const plan = PLANS[idx];
+  openBuyModal(null, t(plan.key), plan.price);
+}
+
+function buyCurrent(e){
+  if(e) e.preventDefault();
+  const plan = PLANS[3]; // 30 дней
+  openBuyModal(e, t(plan.key), plan.price);
+}
+
+/* ==================== ЗВЁЗДЫ ==================== */
+(function createTwinkleStars(){
+  const field = document.getElementById('starField'); if(!field) return;
+  for(let i=0;i<60;i++){
+    const star = document.createElement('span');
+    const size = Math.random()*2+1;
+    star.style.width=size+'px'; star.style.height=size+'px';
+    star.style.left=Math.random()*100+'%'; star.style.top=Math.random()*100+'%';
+    star.style.animationDelay=(Math.random()*3)+'s';
+    star.style.animationDuration=(2+Math.random()*2.5)+'s';
+    star.style.opacity=0.3+Math.random()*0.7;
+    field.appendChild(star);
+  }
+})();
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let width, height, stars = [];
+const STAR_COUNT = 120, ATTRACT_RADIUS = 200, ATTRACT_FORCE = 0.06, ORBIT_SPEED = 0.012, RETURN_FORCE = 0.008, MAX_SPEED = 1.8;
+let mouseX = -9999, mouseY = -9999;
+function resize(){ width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+function createStars(){
+  stars = [];
+  for(let i=0;i<STAR_COUNT;i++){
+    stars.push({ x:Math.random()*width, y:Math.random()*height, radius:Math.random()*1.4+0.4, opacity:Math.random()*0.5+0.2, vx:0, vy:0, dx:(Math.random()-0.5)*0.35, dy:(Math.random()-0.5)*0.35, captured:false });
+  }
+}
+function drawStars(){
+  ctx.clearRect(0,0,width,height);
+  for(const s of stars){
+    if(s.captured){
+      const g = ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.radius*4);
+      g.addColorStop(0,`rgba(93,120,255,${s.opacity*0.5})`); g.addColorStop(1,'rgba(93,120,255,0)');
+      ctx.beginPath(); ctx.arc(s.x,s.y,s.radius*4,0,2*Math.PI); ctx.fillStyle=g; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.radius,0,2*Math.PI); ctx.fillStyle=`rgba(255,255,255,${s.opacity})`; ctx.fill();
+  }
+}
+function updateStars(){
+  for(const s of stars){
+    const dx = mouseX - s.x, dy = mouseY - s.y, dist = Math.sqrt(dx*dx+dy*dy);
+    if(dist < ATTRACT_RADIUS && mouseX > 0){
+      s.captured = true;
+      const nx = dx/(dist||1), ny = dy/(dist||1);
+      const force = ATTRACT_FORCE*(dist/ATTRACT_RADIUS);
+      s.vx += nx*force; s.vy += ny*force;
+      const tangX = -ny, tangY = nx, orbit = ORBIT_SPEED*(1-dist/ATTRACT_RADIUS);
+      s.vx += tangX*orbit*5; s.vy += tangY*orbit*5;
+      if(dist < 45){ const push = (45-dist)*0.05; s.vx -= nx*push; s.vy -= ny*push; }
+    } else {
+      s.captured = false;
+      s.vx += (s.dx - s.vx)*RETURN_FORCE; s.vy += (s.dy - s.vy)*RETURN_FORCE;
+    }
+    const spd = Math.sqrt(s.vx*s.vx+s.vy*s.vy);
+    if(spd > MAX_SPEED){ s.vx = s.vx/spd*MAX_SPEED; s.vy = s.vy/spd*MAX_SPEED; }
+    s.x += s.vx; s.y += s.vy;
+    if(s.x < -20) s.x = width+20; if(s.x > width+20) s.x = -20;
+    if(s.y < -20) s.y = height+20; if(s.y > height+20) s.y = -20;
+  }
+}
+function animateStars(){ updateStars(); drawStars(); requestAnimationFrame(animateStars); }
+document.addEventListener('mousemove', e=>{ mouseX = e.clientX; mouseY = e.clientY; });
+document.addEventListener('mouseleave', ()=>{ mouseX = -9999; mouseY = -9999; });
+window.addEventListener('resize', ()=>{ resize(); createStars(); });
+resize(); createStars(); animateStars();
+
+function initAccountStars(){
+  const c = document.getElementById('accountStarsCanvas');
+  const container = document.getElementById('account-stars');
+  if(!c || !container) return;
+  c.width = container.offsetWidth || 400; c.height = container.offsetHeight || window.innerHeight;
+  const cx = c.getContext('2d');
+  let arr = [];
+  for(let i=0;i<80;i++){ arr.push({ x:Math.random()*c.width, y:Math.random()*c.height, radius:Math.random()*1.5+0.2, speed:Math.random()*0.3+0.02, opacity:Math.random()*0.5+0.1, direction:Math.random()*2*Math.PI }); }
+  function draw(){ cx.clearRect(0,0,c.width,c.height); for(const s of arr){ cx.beginPath(); cx.arc(s.x,s.y,s.radius,0,2*Math.PI); cx.fillStyle=`rgba(255,255,255,${s.opacity})`; cx.fill(); } }
+  function update(){ for(const s of arr){ s.x += Math.cos(s.direction)*s.speed; s.y += Math.sin(s.direction)*s.speed; if(s.x < -10) s.x = c.width+10; if(s.x > c.width+10) s.x = -10; if(s.y < -10) s.y = c.height+10; if(s.y > c.height+10) s.y = -10; } }
+  function anim(){ update(); draw(); requestAnimationFrame(anim); }
+  anim();
+  window.addEventListener('resize', ()=>{ c.width = container.offsetWidth || 400; c.height = container.offsetHeight || window.innerHeight; });
+}
+setTimeout(initAccountStars, 100);
+
+const glow = document.getElementById('cursorGlow');
+document.addEventListener('mousemove', e=>{ glow.style.left = e.clientX+'px'; glow.style.top = e.clientY+'px'; });
+
+const scrollIndicator = document.getElementById('scrollIndicator');
+setTimeout(()=>{ scrollIndicator.classList.add('visible'); }, 1200);
+window.addEventListener('scroll', ()=>{
+  if(window.scrollY > 100){ scrollIndicator.style.opacity='0'; scrollIndicator.style.bottom='10px'; }
+  else { scrollIndicator.style.opacity='0.6'; scrollIndicator.style.bottom='40px'; }
+});
+
+// Animated counters (hero stats)
+document.querySelectorAll('.num[data-count]').forEach(counter => {
+  const target = parseInt(counter.dataset.count);
+  if(counter.id === 'statSpoofNum') return;
+  let current = 0;
+  const duration = 1200, stepTime = 16, steps = duration/stepTime, increment = target/steps;
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting && !counter.classList.contains('counted')){
+        counter.classList.add('counted');
+        const iv = setInterval(()=>{
+          current += increment;
+          if(current >= target){ current = target; clearInterval(iv); }
+          const hasPlus = counter.innerHTML.includes('+');
+          counter.innerHTML = hasPlus ? Math.floor(current) + '<span>+</span>' : Math.floor(current);
+        }, stepTime);
+      }
+    });
+  }, { threshold:0.3 });
+  obs.observe(counter);
+});
+
+const revealObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold:0.1 });
+document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+
+function showToast(message){
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMessage').textContent = message;
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'), 3000);
+}
+function copyDiscord(e){ e.preventDefault(); navigator.clipboard.writeText('megabro69'); showToast(t('toast_discord_copied')); }
+
+function openRegisterModal(event){
+  if(event) event.preventDefault();
+  const m = document.getElementById('registerModal'); m.style.display='flex';
+  const c = m.querySelector('.modal-content');
+  setTimeout(()=>{ c.style.transform='scale(1) translateY(0)'; }, 50);
+  document.getElementById('regUsername').value=''; document.getElementById('regPassword').value='';
+}
+function closeRegisterModal(){
+  const m = document.getElementById('registerModal'); const c = m.querySelector('.modal-content');
+  c.style.transform = 'scale(0.9) translateY(20px)';
+  setTimeout(()=>{ m.style.display='none'; c.style.transform='scale(0.9) translateY(20px)'; }, 300);
+}
+function handleRegister(event){
+  event.preventDefault();
+  const u = document.getElementById('regUsername').value.trim();
+  const p = document.getElementById('regPassword').value.trim();
+  if(u.toLowerCase()==='megabro69'){ showToast(t('toast_name_taken')); return; }
+  if(!u || u.length<2){ showToast(t('toast_name_invalid')); return; }
+  if(!p || p.length<6){ showToast(t('toast_pass_invalid')); return; }
+  closeRegisterModal();
+  openAccountPanelWithData(u);
+}
+
+let currentUser = null, avatarDataUrl = null;
+function openAccountPanel(event){
+  if(event) event.preventDefault();
+  if(currentUser) openAccountPanelWithData(currentUser);
+  else { showToast(t('toast_register_first')); openRegisterModal(); }
+}
+function openAccountPanelWithData(username){
+  currentUser = username;
+  document.getElementById('accountDisplayName').textContent = username;
+  const av = document.getElementById('accountAvatar');
+  if(avatarDataUrl){ av.innerHTML = `<img src="${avatarDataUrl}" alt="avatar">`; }
+  else { av.innerHTML = `<span id="avatarText">${username.charAt(0).toUpperCase()}</span><div class="change-avatar-hint">✎</div>`; }
+  document.getElementById('accountPanel').classList.add('open');
+  setTimeout(initAccountStars, 200);
+  showToast(t('toast_welcome') + username);
+}
+function closeAccountPanel(){ document.getElementById('accountPanel').classList.remove('open'); }
+function handleLogout(){ closeAccountPanel(); currentUser=null; avatarDataUrl=null; showToast(t('toast_logout')); }
+function handleAvatarChange(event){
+  const file = event.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    avatarDataUrl = e.target.result;
+    document.getElementById('accountAvatar').innerHTML = `<img src="${avatarDataUrl}" alt="avatar">`;
+    showToast(t('toast_avatar'));
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+document.addEventListener('click', function(e){
+  const panel = document.getElementById('accountPanel');
+  if(panel.classList.contains('open')){
+    if(!panel.contains(e.target) && !e.target.closest('.header-nav') && !e.target.closest('#registerModal')) closeAccountPanel();
+  }
+});
+
+let currentBuyPriceRub = 0;
+const TELEGRAM_STAR_FUNPAY_RATE_RUB = 1.51;
+function getTelegramStarsAmount(priceRub){ return Math.ceil(priceRub / TELEGRAM_STAR_FUNPAY_RATE_RUB); }
+function updateTelegramStarsAmount(){
+  const el = document.getElementById('buyStarsAmount');
+  if(el) el.textContent = getTelegramStarsAmount(currentBuyPriceRub).toLocaleString('ru-RU') + ' ⭐';
+}
+async function copyTelegramStars(){
+  const amount = getTelegramStarsAmount(currentBuyPriceRub);
+  try {
+    await navigator.clipboard.writeText(String(amount));
+    showToast('Сумма ' + amount + ' ⭐ скопирована');
+  } catch(e) {
+    showToast('Количество для оплаты: ' + amount + ' ⭐');
+  }
+}
+function openBuyModal(event, plan, priceRub){
+  if(event) event.preventDefault();
+  currentBuyPriceRub = Number(priceRub) || 0;
+  document.getElementById('buyProduct').textContent = 'MegaBoss.wtf';
+  document.getElementById('buyPlan').textContent = plan;
+  document.getElementById('buyPrice').textContent = formatPrice(priceRub);
+  updateTelegramStarsAmount();
+  const m = document.getElementById('buyModal'); m.style.display='flex';
+  const c = m.querySelector('div');
+  setTimeout(()=>{ c.style.transform='scale(1) translateY(0)'; }, 50);
+}
+function closeBuyModal(){
+  const m = document.getElementById('buyModal'); const c = m.querySelector('div');
+  c.style.transform = 'scale(0.9) translateY(20px)';
+  setTimeout(()=>{ m.style.display='none'; c.style.transform='scale(0.9) translateY(20px)'; }, 300);
+}
+document.getElementById('buyModal').addEventListener('click', function(e){ if(e.target===this) closeBuyModal(); });
+
+function openFunPayModal(){
+  const m = document.getElementById('funPayModal'); m.style.display='flex';
+  setTimeout(()=>document.getElementById('fpContent').classList.add('open'), 50);
+}
+function closeFunPayModal(){
+  const c = document.getElementById('fpContent'); c.classList.remove('open');
+  setTimeout(()=>{ document.getElementById('funPayModal').style.display='none'; }, 250);
+}
+document.getElementById('funPayModal').addEventListener('click', function(e){ if(e.target===this) closeFunPayModal(); });
+
+/* ==================== CRYPTO ==================== */
+function openCryptoModal(){
+  const m = document.getElementById('cryptoModal'); m.style.display='flex';
+  setTimeout(()=>document.getElementById('cryptoContent').classList.add('open'), 50);
+}
+function closeCryptoModal(){
+  const c = document.getElementById('cryptoContent'); c.classList.remove('open');
+  setTimeout(()=>{ document.getElementById('cryptoModal').style.display='none'; }, 250);
+}
+document.getElementById('cryptoModal').addEventListener('click', function(e){ if(e.target===this) closeCryptoModal(); });
+
+function toggleFaq(btn){
+  const item = btn.parentElement;
+  const ans = item.querySelector('.faq-a');
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i=>{ i.classList.remove('open'); i.querySelector('.faq-a').style.maxHeight='0'; });
+  if(!wasOpen){ item.classList.add('open'); ans.style.maxHeight = ans.scrollHeight + 'px'; }
+}
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ closeBuyModal(); closeRegisterModal(); closeAccountPanel(); closeFunPayModal(); closeCryptoModal(); closeCurrencyDropdown(); }
+});
+
+/* init */
+applyLang();
+updateCurrencyUI();
+</script>
+</body>
+</html>
